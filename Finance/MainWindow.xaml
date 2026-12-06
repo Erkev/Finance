@@ -278,6 +278,38 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- ================= БЕЗОПАСНЫЙ СТИЛЬ ПОЛЗУНКА (ScrollBar) ================= -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="#181825"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#45475A" CornerRadius="5" Margin="1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                                </Track.DecreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
 
     <!-- ================= СТРУКТУРА ОКНА ================= -->
@@ -289,7 +321,7 @@
             <!-- Основной контент -->
         </Grid.RowDefinitions>
 
-        <!-- КАСТОМНЫЙ ЗАГОЛОВОК ОКНА (вместо белой полосы) -->
+        <!-- КАСТОМНЫЙ ЗАГОЛОВОК ОКНА -->
         <Border Grid.Row="0" Background="#11111B" MouseLeftButtonDown="Window_MouseLeftButtonDown">
             <Grid>
                 <TextBlock Text="Finance Tracker Pro" VerticalAlignment="Center" Margin="15,0,0,0" FontWeight="Bold" Foreground="#A6ADC8"/>
