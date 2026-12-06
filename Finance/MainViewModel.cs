@@ -18,12 +18,14 @@ public class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<Transaction> Transactions { get; } = new();
     public ObservableCollection<Category> Categories { get; } = new();
 
+    // --- Фильтры ---
     private DateTime? _fromDate;
     public DateTime? FromDate { get => _fromDate; set { _fromDate = value; OnProp(); LoadData(); } }
 
     private DateTime? _toDate;
     public DateTime? ToDate { get => _toDate; set { _toDate = value; OnProp(); LoadData(); } }
 
+    // --- Форма добавления операции ---
     private string _newAmount = "";
     public string NewAmount { get => _newAmount; set { _newAmount = value; OnProp(); } }
 
@@ -42,6 +44,7 @@ public class MainViewModel : INotifyPropertyChanged
     private Section? _newSection;
     public Section? NewSection { get => _newSection; set { _newSection = value; OnProp(); } }
 
+    // --- Вкладка Категории ---
     private string _newCatName = "";
     public string NewCategoryName { get => _newCatName; set { _newCatName = value; OnProp(); } }
 
@@ -63,6 +66,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _newSecName = "";
     public string NewSectionName { get => _newSecName; set { _newSecName = value; OnProp(); } }
 
+    // --- Диаграммы ---
     public ObservableCollection<ISeries> PieSeries { get; } = new();
     public ObservableCollection<ISeries> BarSeries { get; } = new();
     public ObservableCollection<ISeries> LineSeries { get; } = new();
@@ -71,6 +75,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<Axis> LineXAxes { get; } = new();
     public ObservableCollection<Axis> LineYAxes { get; } = new();
 
+    // --- Команды ---
     public ICommand AddTransactionCommand { get; }
     public ICommand AddCategoryCommand { get; }
     public ICommand AddSectionCommand { get; }
@@ -81,6 +86,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel()
     {
+        // Включаем темную тему для графиков
         LiveCharts.Configure(config => config.AddDarkTheme());
         _db.Database.EnsureCreated();
 
@@ -209,6 +215,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void UpdateCharts(List<Transaction> list)
     {
+        // 1. Круговая (Расходы по категориям) - оставляем без изменений
         PieSeries.Clear();
         var pieData = list.Where(t => t.IsExpense).GroupBy(t => t.Category.Name)
                           .Select(g => new { Name = g.Key, Sum = (double)g.Sum(x => x.Amount) });
@@ -224,28 +231,38 @@ public class MainViewModel : INotifyPropertyChanged
             });
         }
 
+        // 2. Столбчатая (Доходы/Расходы ПО ДНЯМ)
         BarSeries.Clear(); BarXAxes.Clear(); BarYAxes.Clear();
-        var months = list.GroupBy(t => new DateTime(t.Date.Year, t.Date.Month, 1)).OrderBy(g => g.Key).ToList();
+
+        var days = list.GroupBy(t => t.Date.Date).OrderBy(g => g.Key).ToList();
 
         BarSeries.Add(new ColumnSeries<double>
         {
             Name = "Доходы",
-            Values = months.Select(m => (double)m.Where(t => !t.IsExpense).Sum(t => t.Amount)).ToArray(),
+            Values = days.Select(m => (double)m.Where(t => !t.IsExpense).Sum(t => t.Amount)).ToArray(),
             Fill = new SolidColorPaint(SKColors.MediumSeaGreen)
         });
         BarSeries.Add(new ColumnSeries<double>
         {
             Name = "Расходы",
-            Values = months.Select(m => (double)m.Where(t => t.IsExpense).Sum(t => t.Amount)).ToArray(),
+            Values = days.Select(m => (double)m.Where(t => t.IsExpense).Sum(t => t.Amount)).ToArray(),
             Fill = new SolidColorPaint(SKColors.IndianRed)
         });
-        BarXAxes.Add(new Axis { Labels = months.Select(m => m.Key.ToString("MMM yy")).ToList(), LabelsPaint = new SolidColorPaint(SKColors.White) });
+
+        BarXAxes.Add(new Axis
+        {
+            Labels = days.Select(m => m.Key.ToString("dd.MM")).ToList(),
+            LabelsPaint = new SolidColorPaint(SKColors.White),
+            SeparatorsPaint = new SolidColorPaint(SKColors.LightGray.WithAlpha(30))
+        });
         BarYAxes.Add(new Axis { Labeler = v => v.ToString("N0"), LabelsPaint = new SolidColorPaint(SKColors.White) });
 
+        // 3. Линейная (Баланс ПО ДНЯМ)
         LineSeries.Clear(); LineXAxes.Clear(); LineYAxes.Clear();
         decimal runningBalance = 0;
         var balances = new List<double>();
-        foreach (var m in months)
+
+        foreach (var m in days)
         {
             runningBalance += m.Where(t => !t.IsExpense).Sum(t => t.Amount) - m.Where(t => t.IsExpense).Sum(t => t.Amount);
             balances.Add((double)runningBalance);
@@ -259,7 +276,13 @@ public class MainViewModel : INotifyPropertyChanged
             Stroke = new SolidColorPaint(SKColors.DodgerBlue, 3),
             GeometrySize = 8
         });
-        LineXAxes.Add(new Axis { Labels = months.Select(m => m.Key.ToString("MMM yy")).ToList(), LabelsPaint = new SolidColorPaint(SKColors.White) });
+
+        LineXAxes.Add(new Axis
+        {
+            Labels = days.Select(m => m.Key.ToString("dd.MM")).ToList(),
+            LabelsPaint = new SolidColorPaint(SKColors.White),
+            SeparatorsPaint = new SolidColorPaint(SKColors.LightGray.WithAlpha(30))
+        });
         LineYAxes.Add(new Axis { Labeler = v => v.ToString("N0"), LabelsPaint = new SolidColorPaint(SKColors.White) });
     }
 
