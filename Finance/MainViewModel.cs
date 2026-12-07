@@ -18,14 +18,12 @@ public class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<Transaction> Transactions { get; } = new();
     public ObservableCollection<Category> Categories { get; } = new();
 
-    // --- Фильтры ---
     private DateTime? _fromDate;
     public DateTime? FromDate { get => _fromDate; set { _fromDate = value; OnProp(); LoadData(); } }
 
     private DateTime? _toDate;
     public DateTime? ToDate { get => _toDate; set { _toDate = value; OnProp(); LoadData(); } }
 
-    // --- Форма добавления операции ---
     private string _newAmount = "";
     public string NewAmount { get => _newAmount; set { _newAmount = value; OnProp(); } }
 
@@ -44,7 +42,6 @@ public class MainViewModel : INotifyPropertyChanged
     private Section? _newSection;
     public Section? NewSection { get => _newSection; set { _newSection = value; OnProp(); } }
 
-    // --- Вкладка Категории ---
     private string _newCatName = "";
     public string NewCategoryName { get => _newCatName; set { _newCatName = value; OnProp(); } }
 
@@ -66,7 +63,6 @@ public class MainViewModel : INotifyPropertyChanged
     private string _newSecName = "";
     public string NewSectionName { get => _newSecName; set { _newSecName = value; OnProp(); } }
 
-    // --- Диаграммы ---
     public ObservableCollection<ISeries> PieSeries { get; } = new();
     public ObservableCollection<ISeries> BarSeries { get; } = new();
     public ObservableCollection<ISeries> LineSeries { get; } = new();
@@ -75,7 +71,6 @@ public class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<Axis> LineXAxes { get; } = new();
     public ObservableCollection<Axis> LineYAxes { get; } = new();
 
-    // --- Команды ---
     public ICommand AddTransactionCommand { get; }
     public ICommand AddCategoryCommand { get; }
     public ICommand AddSectionCommand { get; }
@@ -86,7 +81,6 @@ public class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel()
     {
-        // Включаем темную тему для графиков
         LiveCharts.Configure(config => config.AddDarkTheme());
         _db.Database.EnsureCreated();
 
@@ -215,7 +209,6 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void UpdateCharts(List<Transaction> list)
     {
-        // 1. Круговая (Расходы по категориям) - оставляем без изменений
         PieSeries.Clear();
         var pieData = list.Where(t => t.IsExpense).GroupBy(t => t.Category.Name)
                           .Select(g => new { Name = g.Key, Sum = (double)g.Sum(x => x.Amount) });
@@ -230,8 +223,6 @@ public class MainViewModel : INotifyPropertyChanged
                 DataLabelsPosition = LiveChartsCore.Measure.PolarLabelsPosition.Middle
             });
         }
-
-        // 2. Столбчатая (Доходы/Расходы ПО ДНЯМ)
         BarSeries.Clear(); BarXAxes.Clear(); BarYAxes.Clear();
 
         var days = list.GroupBy(t => t.Date.Date).OrderBy(g => g.Key).ToList();

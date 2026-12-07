@@ -9,7 +9,6 @@
         WindowStyle="None" AllowsTransparency="True" ResizeMode="CanResize">
 
     <Window.Resources>
-        <!-- ================= ВКЛАДКИ ================= -->
         <Style TargetType="TabControl">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -39,7 +38,6 @@
             </Setter>
         </Style>
 
-        <!-- ================= КНОПКИ ================= -->
         <Style TargetType="Button">
             <Setter Property="Background" Value="#89B4FA"/>
             <Setter Property="Foreground" Value="#11111B"/>
@@ -62,7 +60,6 @@
             </Setter>
         </Style>
 
-        <!-- Стиль для кнопок удаления и закрытия (красные) -->
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#F38BA8"/>
             <Setter Property="Foreground" Value="#11111B"/>
@@ -73,7 +70,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- ================= ТЕКСТОВЫЕ ПОЛЯ ================= -->
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#313244"/>
             <Setter Property="Foreground" Value="#CDD6F4"/>
@@ -90,7 +86,6 @@
             </Setter>
         </Style>
 
-        <!-- ================= КАЛЕНДАРЬ ================= -->
         <Style TargetType="DatePicker">
             <Setter Property="Background" Value="#313244"/>
             <Setter Property="Foreground" Value="#CDD6F4"/>
@@ -127,7 +122,6 @@
             <Setter Property="Foreground" Value="#CDD6F4"/>
         </Style>
 
-        <!-- ================= ВЫПАДАЮЩИЕ СПИСКИ ================= -->
         <Style TargetType="ComboBox">
             <Setter Property="Background" Value="#313244"/>
             <Setter Property="Foreground" Value="#CDD6F4"/>
@@ -190,7 +184,7 @@
             </Setter>
         </Style>
 
-        <!-- ================= ТАБЛИЦА ================= -->
+
         <Style TargetType="DataGrid">
             <Setter Property="Background" Value="#181825"/>
             <Setter Property="RowBackground" Value="#181825"/>
@@ -248,7 +242,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- ================= СПИСКИ ================= -->
+
         <Style TargetType="ListBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#CDD6F4"/>
@@ -278,8 +272,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- ================= БЕЗОПАСНЫЙ СТИЛЬ ПОЛЗУНКА (ScrollBar) ================= -->
+        
         <Style TargetType="ScrollBar">
             <Setter Property="Background" Value="#181825"/>
             <Setter Property="Width" Value="10"/>
@@ -312,16 +305,16 @@
 
     </Window.Resources>
 
-    <!-- ================= СТРУКТУРА ОКНА ================= -->
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="40"/>
-            <!-- Кастомный заголовок -->
+
             <RowDefinition Height="*"/>
-            <!-- Основной контент -->
+
         </Grid.RowDefinitions>
 
-        <!-- КАСТОМНЫЙ ЗАГОЛОВОК ОКНА -->
+
         <Border Grid.Row="0" Background="#11111B" MouseLeftButtonDown="Window_MouseLeftButtonDown">
             <Grid>
                 <TextBlock Text="Finance Tracker Pro" VerticalAlignment="Center" Margin="15,0,0,0" FontWeight="Bold" Foreground="#A6ADC8"/>
@@ -332,9 +325,9 @@
             </Grid>
         </Border>
 
-        <!-- ОСНОВНОЙ КОНТЕНТ -->
+
         <TabControl Grid.Row="1">
-            <!-- ВКЛАДКА 1: ОПЕРАЦИИ -->
+
             <TabItem Header="📊 Операции">
                 <Grid Margin="15">
                     <Grid.RowDefinitions>
@@ -393,7 +386,7 @@
                 </Grid>
             </TabItem>
 
-            <!-- ВКЛАДКА 2: КАТЕГОРИИ -->
+
             <TabItem Header="📁 Категории">
                 <Grid Margin="15">
                     <Grid.ColumnDefinitions>
@@ -459,7 +452,6 @@
                 </Grid>
             </TabItem>
 
-            <!-- ВКЛАДКА 3: АНАЛИТИКА -->
             <TabItem Header="📈 Аналитика">
                 <Grid Margin="15">
                     <Border Background="#181825" CornerRadius="10" Padding="15">
